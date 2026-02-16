@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Dashboard Chi Tiêu Học Sinh</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --success: #95E1D3;
+            --warning: #FFA07A;
+            --bg-gradient-1: #FFF5E6;
+            --bg-gradient-2: #FFE6E6;
+            --card-bg: #FFFFFF;
+            --text-dark: #2C3E50;
+            --text-muted: #7F8C8D;
+            --border-color: #E8F5E9;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px var(--shadow);
+        }
+
+        h1 {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .motivational-quote {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.1), rgba(78, 205, 196, 0.1));
+            border-radius: 12px;
+            font-style: italic;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        .budget-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .budget-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .budget-input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .budget-input-group input {
+            width: 100%;
+            padding: 0.875rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            font-size: 1rem;
+        }
+
+        .budget-comparison {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(255, 230, 109, 0.2), rgba(149, 225, 211, 0.2));
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .budget-stat {
+            text-align: center;
+        }
+
+        .budget-stat-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .budget-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .budget-stat-value.positive {
+            color: #27AE60;
+        }
+
+        .budget-stat-value.negative {
+            color: #E74C3C;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        select, input[type="number"], textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: #F8F9FA;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-dark);
+            font-family: 'Be Vietnam Pro', sans-serif;
+            font-size: 1rem;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #FF8E8E);
+            color: white;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #E74C3C, #C0392B);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+        }
+
+        .expenses-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .expenses-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .expenses-list::-webkit-scrollbar-track {
+            background: #F8F9FA;
+            border-radius: 4px;
+        }
+
+        .expenses-list::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        .expense-item {
+            background: linear-gradient(135deg, #FFF 0%, #F8F9FA 100%);
+            border: 2px solid var(--border-color);
+            border-left: 5px solid var(--primary);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            animation: slideInExpense 0.4s ease-out backwards;
+        }
+
+        @keyframes slideInExpense {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .expense-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 8px 24px var(--shadow);
+        }
+
+        .expense-item.food {
+            border-left-color: #FF6B6B;
+        }
+
+        .expense-item.transport {
+            border-left-color: #4ECDC4;
+        }
+
+        .expense-item.education {
+            border-left-color: #95E1D3;
+        }
+
+        .expense-item.entertainment {
+            border-left-color: #FFE66D;
+        }
+
+        .expense-item.other {
+            border-left-color: #FFA07A;
+        }
+
+        .expense-info {
+            flex: 1;
+        }
+
+        .expense-category-badge {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .badge-food { background: rgba(255, 107, 107, 0.2); color: #FF6B6B; }
+        .badge-transport { background: rgba(78, 205, 196, 0.2); color: #4ECDC4; }
+        .badge-education { background: rgba(149, 225, 211, 0.2); color: #95E1D3; }
+        .badge-entertainment { background: rgba(255, 230, 109, 0.2); color: #D4AC0D; }
+        .badge-other { background: rgba(255, 160, 122, 0.2); color: #FFA07A; }
+
+        .expense-description {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .expense-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .time-badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            background: rgba(78, 205, 196, 0.15);
+            border-radius: 8px;
+            font-weight: 600;
+            color: var(--secondary);
+            font-size: 0.75rem;
+        }
+
+        .expense-amount {
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: var(--primary);
+            font-family: 'Quicksand', sans-serif;
+            margin-right: 1rem;
+        }
+
+        .expense-delete {
+            background: linear-gradient(135deg, #E74C3C, #C0392B);
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .expense-delete:hover {
+            transform: scale(1.15);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px var(--shadow);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 350px;
+        }
+
+        .tips-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px var(--shadow);
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .tip-card {
+            background: linear-gradient(135deg, #FFF5E6, #FFE6E6);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border-left: 5px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .tip-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px var(--shadow);
+        }
+
+        .tip-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .tip-title {
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .tip-content {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .loading-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid, .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .expense-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Dashboard Chi Tiêu Học Sinh</h1>
+            <p class="subtitle">Quản lý tài chính thông minh - Tương lai tươi sáng! 🌟</p>
+            <div class="motivational-quote" id="motivationalQuote">
+                "💡 Tiết kiệm hôm nay, tự do ngày mai!"
+            </div>
+        </header>
+
+        <!-- Budget Section -->
+        <div class="budget-section">
+            <h2 class="card-title">🎯 Lập Ngân Sách Tháng Này</h2>
+            <div class="budget-grid">
+                <div class="budget-input-group">
+                    <label>💰 Tổng tiền tiêu vặt trong tháng:</label>
+                    <input type="number" id="monthlyBudget" placeholder="Ví dụ: 500000, 1000000..." step="1000">
+                </div>
+            </div>
+            <div class="budget-comparison" id="budgetComparison" style="display: none;">
+                <div class="budget-stat">
+                    <div class="budget-stat-label">Ngân sách</div>
+                    <div class="budget-stat-value" id="budgetPlanned">0đ</div>
+                </div>
+                <div class="budget-stat">
+                    <div class="budget-stat-label">Đã chi</div>
+                    <div class="budget-stat-value" id="budgetSpent">0đ</div>
+                </div>
+                <div class="budget-stat">
+                    <div class="budget-stat-label">Còn lại</div>
+                    <div class="budget-stat-value" id="budgetRemaining">0đ</div>
+                </div>
+                <div class="budget-stat">
+                    <div class="budget-stat-label">Trạng thái</div>
+                    <div class="budget-stat-value" id="budgetStatus">✅</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">💸</div>
+                <div class="stat-label">Tổng Chi Tiêu</div>
+                <div class="stat-value" id="totalExpense">0đ</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-label">Chi Nhiều Nhất</div>
+                <div class="stat-value" id="topCategory" style="font-size: 1.3rem;">Chưa có</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📝</div>
+                <div class="stat-label">Số Giao Dịch</div>
+                <div class="stat-value" id="totalTransactions">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-label">Trung Bình/Lần</div>
+                <div class="stat-value" id="avgExpense">0đ</div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">➕ Thêm Chi Tiêu</h2>
+                </div>
+                <form id="expenseForm">
+                    <div class="form-group">
+                        <label for="category">📂 Chọn Danh Mục</label>
+                        <select id="category" required>
+                            <option value="">-- Chọn danh mục chi tiêu --</option>
+                            <option value="food">🍜 Ăn uống (sáng, trưa, trà sữa, đồ vặt...)</option>
+                            <option value="transport">🚗 Di chuyển (gửi xe, xăng, xe buýt...)</option>
+                            <option value="education">📚 Học tập (sách, in tài liệu, học thêm...)</option>
+                            <option value="entertainment">🎮 Giải trí (phim, game, đi chơi...)</option>
+                            <option value="other">💸 Khác (quà, quỹ lớp, phát sinh...)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="amount">💰 Số Tiền (VNĐ)</label>
+                        <input type="number" id="amount" placeholder="Ví dụ: 25000, 5000, 100..." required step="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="description">📝 Mô Tả Chi Tiết</label>
+                        <textarea id="description" placeholder="Ví dụ: Ăn trưa quán cơm gần trường..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">✨ Thêm Chi Tiêu</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📋 Lịch Sử Chi Tiêu</h2>
+                    <button class="btn btn-danger" onclick="clearAllExpenses()">🗑️ Xóa Hết</button>
+                </div>
+                <div class="expenses-list" id="expensesList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p><strong>Chưa có chi tiêu nào!</strong></p>
+                        <p>Hãy bắt đầu ghi lại chi tiêu của bạn nhé 😊</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <div class="chart-container">
+                <h2 class="card-title">🥧 Tỷ Lệ Chi Tiêu</h2>
+                <div class="chart-wrapper">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-container">
+                <h2 class="card-title">📊 So Sánh Chi Tiêu</h2>
+                <div class="chart-wrapper">
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="tips-section">
+            <h2 class="card-title">💡 Mẹo Quản Lý Tiền Hiệu Quả</h2>
+            <div class="tips-grid">
+                <div class="tip-card" style="border-left-color: #FF6B6B;">
+                    <div class="tip-icon">🍜</div>
+                    <div class="tip-title">Ăn Uống Thông Minh</div>
+                    <div class="tip-content">
+                        Mang đồ ăn từ nhà giúp tiết kiệm đến 50% chi phí! Hạn chế mua trà sữa và đồ vặt hàng ngày.
+                    </div>
+                </div>
+                <div class="tip-card" style="border-left-color: #4ECDC4;">
+                    <div class="tip-icon">🚗</div>
+                    <div class="tip-title">Di Chuyển Tiết Kiệm</div>
+                    <div class="tip-content">
+                        Đi xe buýt hoặc xe đạp không chỉ tiết kiệm mà còn tốt cho sức khỏe. Cân nhắc mua vé tháng!
+                    </div>
+                </div>
+                <div class="tip-card" style="border-left-color: #95E1D3;">
+                    <div class="tip-icon">📚</div>
+                    <div class="tip-title">Đầu Tư Học Tập</div>
+                    <div class="tip-content">
+                        Ưu tiên chi tiêu cho học tập! Mượn sách thư viện, chia sẻ tài liệu với bạn để giảm chi phí.
+                    </div>
+                </div>
+                <div class="tip-card" style="border-left-color: #FFE66D;">
+                    <div class="tip-icon">🎮</div>
+                    <div class="tip-title">Giải Trí Có Chừng Mực</div>
+                    <div class="tip-content">
+                        Đặt giới hạn chi tiêu giải trí mỗi tuần. Tìm các hoạt động miễn phí như thể thao, đọc sách.
+                    </div>
+                </div>
+                <div class="tip-card" style="border-left-color: #FFA07A;">
+                    <div class="tip-icon">💰</div>
+                    <div class="tip-title">Để Dành Khẩn Cấp</div>
+                    <div class="tip-content">
+                        Dành ít nhất 10-20% tiền tiêu vặt cho các khoản không dự kiến như quà sinh nhật, sửa đồ.
+                    </div>
+                </div>
+                <div class="tip-card" style="border-left-color: #FF6B6B;">
+                    <div class="tip-icon">🎯</div>
+                    <div class="tip-title">Đặt Mục Tiêu Rõ Ràng</div>
+                    <div class="tip-content">
+                        Có mục tiêu cụ thể giúp bạn kiềm chế chi tiêu tốt hơn. Ví dụ: "Tiết kiệm 100k/tháng để mua điện thoại"!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Danh mục chi tiêu
+        const CATEGORIES = {
+            food: { 
+                name: 'Ăn uống', 
+                icon: '🍜',
+                color: '#FF6B6B',
+                description: 'Ăn sáng, trưa, trà sữa, đồ vặt...'
+            },
+            transport: { 
+                name: 'Di chuyển', 
+                icon: '🚗',
+                color: '#4ECDC4',
+                description: 'Gửi xe, xăng, xe buýt, gọi xe...'
+            },
+            education: { 
+                name: 'Học tập', 
+                icon: '📚',
+                color: '#95E1D3',
+                description: 'Sách, tài liệu, học thêm...'
+            },
+            entertainment: { 
+                name: 'Giải trí', 
+                icon: '🎮',
+                color: '#FFE66D',
+                description: 'Xem phim, game, đi chơi...'
+            },
+            other: { 
+                name: 'Khác', 
+                icon: '💸',
+                color: '#FFA07A',
+                description: 'Quà, quỹ lớp, phát sinh...'
+            }
+        };
+
+        const QUOTES = [
+            "💡 Tiết kiệm hôm nay, tự do ngày mai!",
+            "🌟 Chi tiêu thông minh là bước đầu của thành công!",
+            "💪 Mỗi đồng tiết kiệm là một bước gần hơn đến ước mơ!",
+            "🎯 Biết quản lý tiền bạc = Biết quản lý cuộc đời!",
+            "✨ Không phải kiếm được bao nhiêu, mà là giữ được bao nhiêu!",
+            "🚀 Đầu tư cho bản thân là khoản đầu tư sinh lời nhất!"
+        ];
+
+        let pieChart, barChart;
+
+        // LocalStorage functions
+        function loadExpenses() {
+            try {
+                const data = localStorage.getItem('expenses');
+                return data ? JSON.parse(data) : [];
+            } catch (e) {
+                console.error('Error loading expenses:', e);
+                return [];
+            }
+        }
+
+        function saveExpenses(expenses) {
+            try {
+                localStorage.setItem('expenses', JSON.stringify(expenses));
+                return true;
+            } catch (e) {
+                console.error('Error saving expenses:', e);
+                alert('Lỗi: Không thể lưu dữ liệu!');
+                return false;
+            }
+        }
+
+        function loadBudget() {
+            try {
+                return parseFloat(localStorage.getItem('monthlyBudget')) || 0;
+            } catch (e) {
+                return 0;
+            }
+        }
+
+        function saveBudget(amount) {
+            try {
+                localStorage.setItem('monthlyBudget', amount.toString());
+            } catch (e) {
+                console.error('Error saving budget:', e);
+            }
+        }
+
+        // Format functions
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }).format(amount);
+        }
+
+        function getRelativeTime(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffInSeconds = Math.floor((now - date) / 1000);
+
+            if (diffInSeconds < 10) {
+                return '⚡ Vừa xong';
+            } else if (diffInSeconds < 60) {
+                return `${diffInSeconds} giây trước`;
+            } else if (diffInSeconds < 3600) {
+                const minutes = Math.floor(diffInSeconds / 60);
+                return `${minutes} phút trước`;
+            } else if (diffInSeconds < 86400) {
+                const hours = Math.floor(diffInSeconds / 3600);
+                return `${hours} giờ trước`;
+            } else if (diffInSeconds < 604800) {
+                const days = Math.floor(diffInSeconds / 86400);
+                return `${days} ngày trước`;
+            } else {
+                return date.toLocaleDateString('vi-VN', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                });
+            }
+        }
+
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('vi-VN', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        // Quote rotation
+        function updateQuote() {
+            const quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+            document.getElementById('motivationalQuote').textContent = quote;
+        }
+
+        // Budget handling
+        document.getElementById('monthlyBudget').addEventListener('input', function(e) {
+            const budget = parseFloat(e.target.value) || 0;
+            saveBudget(budget);
+            updateBudgetComparison();
+        });
+
+        function updateBudgetComparison() {
+            const budget = loadBudget();
+            const expenses = loadExpenses();
+            const totalSpent = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const remaining = budget - totalSpent;
+            
+            const comparisonDiv = document.getElementById('budgetComparison');
+            
+            if (budget > 0) {
+                comparisonDiv.style.display = 'flex';
+                
+                document.getElementById('budgetPlanned').textContent = formatMoney(budget);
+                document.getElementById('budgetSpent').textContent = formatMoney(totalSpent);
+                
+                const remainingElement = document.getElementById('budgetRemaining');
+                remainingElement.textContent = formatMoney(Math.abs(remaining));
+                remainingElement.className = 'budget-stat-value ' + (remaining >= 0 ? 'positive' : 'negative');
+                
+                const statusElement = document.getElementById('budgetStatus');
+                const percentage = (totalSpent / budget * 100).toFixed(0);
+                
+                if (percentage < 70) {
+                    statusElement.textContent = '✅ Tốt';
+                    statusElement.className = 'budget-stat-value positive';
+                } else if (percentage < 90) {
+                    statusElement.textContent = '⚠️ Cẩn thận';
+                    statusElement.className = 'budget-stat-value';
+                    statusElement.style.color = '#F39C12';
+                } else if (percentage < 100) {
+                    statusElement.textContent = '🚨 Gần hết';
+                    statusElement.className = 'budget-stat-value';
+                    statusElement.style.color = '#E67E22';
+                } else {
+                    statusElement.textContent = '❌ Vượt quá';
+                    statusElement.className = 'budget-stat-value negative';
+                }
+            } else {
+                comparisonDiv.style.display = 'none';
+            }
+        }
+
+        // Form submission
+        document.getElementById('expenseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            console.log('=== FORM SUBMITTED ===');
+
+            const categoryElement = document.getElementById('category');
+            const amountElement = document.getElementById('amount');
+            const descriptionElement = document.getElementById('description');
+
+            const category = categoryElement.value.trim();
+            const amountValue = amountElement.value.trim();
+            const amount = parseFloat(amountValue);
+            const description = descriptionElement.value.trim();
+
+            console.log('Raw values:', {
+                category: category,
+                amountValue: amountValue,
+                amount: amount,
+                description: description
+            });
+
+            // Validation with detailed feedback
+            if (!category || category === '') {
+                alert('⚠️ Vui lòng chọn danh mục chi tiêu!');
+                categoryElement.focus();
+                return false;
+            }
+
+            if (amountValue === '' || isNaN(amount)) {
+                alert('⚠️ Vui lòng nhập số tiền!');
+                amountElement.focus();
+                return false;
+            }
+
+            if (amount <= 0) {
+                alert('⚠️ Số tiền phải lớn hơn 0!');
+                amountElement.focus();
+                return false;
+            }
+
+            // Round amount to avoid floating point issues
+            const roundedAmount = Math.round(amount);
+
+            // Create expense object
+            const expense = {
+                id: Date.now(),
+                category: category,
+                amount: roundedAmount,
+                description: description || CATEGORIES[category].description,
+                date: new Date().toISOString()
+            };
+
+            console.log('✅ Creating expense:', expense);
+
+            // Load existing expenses
+            const expenses = loadExpenses();
+            console.log('Current expenses count:', expenses.length);
+            
+            // Add new expense
+            expenses.push(expense);
+            console.log('New expenses count:', expenses.length);
+            
+            // Save to localStorage
+            const saved = saveExpenses(expenses);
+            console.log('Save result:', saved);
+            
+            if (saved) {
+                console.log('✅ EXPENSE SAVED SUCCESSFULLY!');
+                
+                // Reset form
+                categoryElement.value = '';
+                amountElement.value = '';
+                descriptionElement.value = '';
+                
+                // Update UI
+                updateUI();
+                
+                // Show success message
+                const btn = this.querySelector('button[type="submit"]');
+                const originalText = btn.textContent;
+                const originalBg = btn.style.background;
+                
+                btn.textContent = '✅ ĐÃ THÊM THÀNH CÔNG!';
+                btn.style.background = 'linear-gradient(135deg, #27AE60, #229954)';
+                btn.disabled = true;
+                
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = originalBg;
+                    btn.disabled = false;
+                }, 2000);
+                
+                // Scroll to expenses list to see the new item
+                document.getElementById('expensesList').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'nearest' 
+                });
+            } else {
+                alert('❌ Lỗi: Không thể lưu dữ liệu! Vui lòng thử lại.');
+            }
+            
+            return false;
+        });
+
+        // Delete expense
+        function deleteExpense(id) {
+            if (confirm('Bạn có chắc muốn xóa khoản chi này?')) {
+                const expenses = loadExpenses();
+                const filtered = expenses.filter(exp => exp.id !== id);
+                saveExpenses(filtered);
+                updateUI();
+            }
+        }
+
+        // Clear all
+        function clearAllExpenses() {
+            if (confirm('⚠️ BẠN CÓ CHẮC CHẮN muốn xóa TẤT CẢ lịch sử chi tiêu?\n\nHành động này không thể hoàn tác!')) {
+                localStorage.removeItem('expenses');
+                updateUI();
+            }
+        }
+
+        // Update expenses list
+        function updateExpensesList() {
+            const expenses = loadExpenses();
+            const container = document.getElementById('expensesList');
+
+            console.log('Updating expenses list, count:', expenses.length);
+
+            if (expenses.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p><strong>Chưa có chi tiêu nào!</strong></p>
+                        <p>Hãy bắt đầu ghi lại chi tiêu của bạn nhé 😊</p>
+                    </div>
+                `;
+                return;
+            }
+
+            expenses.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            const html = expenses.map((exp, index) => {
+                const cat = CATEGORIES[exp.category];
+                const relativeTime = getRelativeTime(exp.date);
+                const fullDateTime = formatDateTime(exp.date);
+                
+                return `
+                    <div class="expense-item ${exp.category}" style="animation-delay: ${index * 0.05}s">
+                        <div class="expense-info">
+                            <div class="expense-category-badge badge-${exp.category}">
+                                ${cat.icon} ${cat.name}
+                            </div>
+                            <div class="expense-description">${exp.description}</div>
+                            <div class="expense-date" title="${fullDateTime}">
+                                🕐 <span class="time-badge">${relativeTime}</span>
+                                <span style="color: var(--text-muted); font-size: 0.75rem;">
+                                    ${fullDateTime}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="expense-amount">${formatMoney(exp.amount)}</div>
+                        <button class="expense-delete" onclick="deleteExpense(${exp.id})" title="Xóa">×</button>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+            console.log('✅ Expenses list updated');
+        }
+
+        // Update statistics
+        function updateStats() {
+            const expenses = loadExpenses();
+            
+            const total = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+            document.getElementById('totalExpense').textContent = formatMoney(total);
+
+            document.getElementById('totalTransactions').textContent = expenses.length;
+
+            const avg = expenses.length > 0 ? total / expenses.length : 0;
+            document.getElementById('avgExpense').textContent = formatMoney(avg);
+
+            if (expenses.length > 0) {
+                const categoryTotals = {};
+                expenses.forEach(exp => {
+                    categoryTotals[exp.category] = (categoryTotals[exp.category] || 0) + exp.amount;
+                });
+
+                const topCat = Object.keys(categoryTotals).reduce((a, b) => 
+                    categoryTotals[a] > categoryTotals[b] ? a : b
+                );
+
+                const catInfo = CATEGORIES[topCat];
+                document.getElementById('topCategory').textContent = `${catInfo.icon} ${catInfo.name}`;
+            } else {
+                document.getElementById('topCategory').textContent = 'Chưa có';
+            }
+        }
+
+        // Update charts
+        function updateCharts() {
+            // Check if Chart.js is loaded
+            if (typeof Chart === 'undefined') {
+                console.error('Chart.js is not loaded!');
+                return;
+            }
+
+            const expenses = loadExpenses();
+
+            const categoryTotals = {};
+            Object.keys(CATEGORIES).forEach(key => {
+                categoryTotals[key] = 0;
+            });
+
+            expenses.forEach(exp => {
+                categoryTotals[exp.category] += exp.amount;
+            });
+
+            const labels = Object.keys(CATEGORIES).map(key => `${CATEGORIES[key].icon} ${CATEGORIES[key].name}`);
+            const data = Object.keys(CATEGORIES).map(key => categoryTotals[key]);
+            const colors = Object.keys(CATEGORIES).map(key => CATEGORIES[key].color);
+
+            // Pie Chart
+            try {
+                const pieCtx = document.getElementById('pieChart');
+                if (!pieCtx) {
+                    console.error('Pie chart canvas not found!');
+                    return;
+                }
+
+                if (pieChart) {
+                    pieChart.destroy();
+                }
+                
+                pieChart = new Chart(pieCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: data,
+                            backgroundColor: colors,
+                            borderWidth: 4,
+                            borderColor: '#FFFFFF'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#2C3E50',
+                                    padding: 15,
+                                    font: {
+                                        size: 13,
+                                        family: 'Be Vietnam Pro',
+                                        weight: '600'
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const value = formatMoney(context.parsed);
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = total > 0 ? ((context.parsed / total) * 100).toFixed(1) : 0;
+                                        return `${context.label}: ${value} (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+                console.log('✅ Pie chart created');
+            } catch (error) {
+                console.error('Error creating pie chart:', error);
+            }
+
+            // Bar Chart
+            try {
+                const barCtx = document.getElementById('barChart');
+                if (!barCtx) {
+                    console.error('Bar chart canvas not found!');
+                    return;
+                }
+
+                if (barChart) {
+                    barChart.destroy();
+                }
+                
+                barChart = new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Chi tiêu (VNĐ)',
+                            data: data,
+                            backgroundColor: colors.map(c => c + 'CC'),
+                            borderColor: colors,
+                            borderWidth: 3,
+                            borderRadius: 12
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return formatMoney(context.parsed.y);
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        if (value >= 1000000) {
+                                            return (value / 1000000).toFixed(1) + 'M';
+                                        } else if (value >= 1000) {
+                                            return (value / 1000).toFixed(0) + 'k';
+                                        }
+                                        return value;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+                console.log('✅ Bar chart created');
+            } catch (error) {
+                console.error('Error creating bar chart:', error);
+            }
+        }
+
+        // Update all UI
+        function updateUI() {
+            console.log('=== UPDATING UI ===');
+            try {
+                updateExpensesList();
+                updateStats();
+                updateCharts();
+                updateBudgetComparison();
+                console.log('✅ UI updated successfully');
+            } catch (error) {
+                console.error('❌ Error updating UI:', error);
+                alert('Có lỗi khi cập nhật giao diện. Vui lòng refresh trang!');
+            }
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', function() {
+            console.log('=== PAGE LOADED ===');
+            
+            // Check if Chart.js is loaded
+            if (typeof Chart === 'undefined') {
+                console.error('❌ Chart.js not loaded! Waiting...');
+                // Wait for Chart.js to load
+                let checkInterval = setInterval(function() {
+                    if (typeof Chart !== 'undefined') {
+                        console.log('✅ Chart.js loaded!');
+                        clearInterval(checkInterval);
+                        initializeDashboard();
+                    }
+                }, 100);
+                
+                // Timeout after 5 seconds
+                setTimeout(function() {
+                    if (typeof Chart === 'undefined') {
+                        console.error('❌ Chart.js failed to load after 5 seconds');
+                        clearInterval(checkInterval);
+                        alert('⚠️ Lỗi tải thư viện biểu đồ. Vui lòng refresh trang!');
+                    }
+                }, 5000);
+            } else {
+                console.log('✅ Chart.js already loaded!');
+                initializeDashboard();
+            }
+        });
+
+        function initializeDashboard() {
+            console.log('=== INITIALIZING DASHBOARD ===');
+            
+            // Load saved budget
+            const savedBudget = loadBudget();
+            if (savedBudget > 0) {
+                document.getElementById('monthlyBudget').value = savedBudget;
+            }
+            
+            // Update quote
+            updateQuote();
+            
+            // Update UI
+            updateUI();
+            
+            // Set intervals
+            setInterval(updateQuote, 30000);
+            setInterval(updateExpensesList, 60000);
+            
+            console.log('✅ DASHBOARD INITIALIZED SUCCESSFULLY!');
+        }
+    </script>
+</body>
+</html>
